@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101410">
+<title>FUEL — Athlete Tracker</title>
+<style>
+:root{--bg:#101410;--panel:#1b211c;--line:#303a31;--green:#9be15d;--text:#f2f5f0;--muted:#aab4aa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 16px;max-width:900px;margin:auto;border-bottom:1px solid var(--line)}
+.logo{font-weight:900;letter-spacing:5px;font-size:30px}.logo span{color:var(--green)}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+main{max-width:900px;margin:auto;padding:16px;display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:14px 0 8px;color:var(--green)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{background:#111711;border-radius:12px;padding:12px 8px;text-align:center}.stat b{display:block;font-size:20px}.stat small{color:var(--muted);font-size:11px}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 5px}input,textarea,select{width:100%;background:#111711;border:1px solid var(--line);border-radius:9px;padding:11px;color:var(--text);font:inherit}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:9px}.macros{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button{border:0;border-radius:10px;background:var(--green);color:#101410;font-weight:800;padding:12px 14px;cursor:pointer;margin-top:10px}
+button.secondary{background:#303a31;color:var(--text)}button.danger{background:#572b2b;color:#fff}
+.hint{font-size:12px;color:var(--muted);line-height:1.5}.progress{height:7px;background:#303a31;border-radius:9px;overflow:hidden;margin:8px 0 12px}.progress i{display:block;height:100%;background:var(--green);width:0}
+.item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item small{display:block;color:var(--muted);font-size:12px}.item button{margin:0;padding:6px 9px;font-size:12px}
+.quote{color:var(--green);font-weight:650;font-size:14px}.footer{color:var(--muted);font-size:11px;text-align:center;padding:10px}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}.macros{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="logo">FU<span>E</span>L</div><div class="sub">YOUR DAILY ATHLETE TRACKER · EAT. TRAIN. RECOVER.</div></header>
+<main>
+<section class="card"><h2>Today at a glance</h2><div class="stats">
+<div class="stat"><b id="cal">0</b><small>CALORIES</small></div><div class="stat"><b id="pro">0g</b><small>PROTEIN</small></div>
+<div class="stat"><b id="carb">0g</b><small>CARBS</small></div><div class="stat"><b id="fat">0g</b><small>FATS</small></div></div>
+<div id="bars"></div><p class="quote" id="quote"></p></section>
+<section class="card"><h2>⚡ Smart food log</h2><p class="hint">Enter a meal in plain language. FUEL matches common foods and portions to a built-in estimate. Check the numbers and adjust before adding. It isn't connected to an AI or live restaurant database, so unfamiliar meals are best entered manually.</p>
+<label>Meal / food description</label><input id="food" placeholder="e.g. 2 eggs, 2 slices toast, banana">
+<button onclick="estimate()">Estimate macros</button>
+<div id="estimateArea" style="display:none">
+<h3 id="estimateTitle">Estimated meal</h3><div class="macros">
+<div><label>Calories</label><input id="ec" type="number"></div><div><label>Protein (g)</label><input id="ep" type="number"></div><div><label>Carbs (g)</label><input id="eh" type="number"></div><div><label>Fat (g)</label><input id="ef" type="number"></div></div>
+<button onclick="addFood()">Add to today's log</button></div>
+<p class="hint">Quick match examples: chicken breast, rice, pasta, eggs, oatmeal, banana, Greek yogurt, protein shake, burger, fries, pizza, baconator, milk, peanut butter, bread, salmon.</p>
+<h3>Or enter exact macros</h3><div class="row"><div><label>Food name</label><input id="manualName" placeholder="Cafeteria meal"></div><div><label>Calories</label><input id="mc" type="number" placeholder="650"></div></div>
+<div class="macros"><div><label>Protein (g)</label><input id="mp" type="number"></div><div><label>Carbs (g)</label><input id="mh" type="number"></div><div><label>Fat (g)</label><input id="mf" type="number"></div><div><label>Meal</label><select id="meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></div></div><button class="secondary" onclick="manualAdd()">Add manual entry</button>
+</section>
+<section class="card"><h2>Food log</h2><div id="foodList" class="hint">Nothing logged yet.</div><button class="secondary" onclick="newDay()">Start new day / clear today's log</button></section>
+<section class="card"><h2>Body weight</h2><div class="row"><div><label>Weight (lb)</label><input id="weight" type="number" step=".1" placeholder="203.5"></div><div><label>Date</label><input id="wdate" type="date"></div></div><button onclick="saveWeight()">Save weigh-in</button><div id="weights" class="hint"></div></section>
+<section class="card"><h2>Workout log</h2><label>Workout / practice</label><input id="workout" placeholder="Lift: lower body / practice / recovery"><label>Notes</label><textarea id="wnotes" rows="2" placeholder="Sets, reps, how you felt..."></textarea><button onclick="saveWorkout()">Save workout</button><div id="workouts" class="hint"></div></section>
+<section class="card"><h2>Daily targets</h2><div class="macros"><div><label>Calories</label><input id="goalC" type="number" value="3000"></div><div><label>Protein (g)</label><input id="goalP" type="number" value="180"></div><div><label>Carbs (g)</label><input id="goalH" type="number" value="350"></div><div><label>Fat (g)</label><input id="goalF" type="number" value="90"></div></div><button class="secondary" onclick="saveGoals()">Save targets</button><p class="hint">Starting targets only—adjust based on weekly body-weight trend, practice/lifting load, appetite, and how you feel.</p></section>
+<section class="card"><h2>Backup your data</h2><p class="hint">Your entries stay in this browser on this device. Export a backup regularly, especially before clearing browser data or changing devices.</p><button onclick="exportData()">Export backup</button><label>Restore backup file</label><input id="restore" type="file" accept=".json"><button class="secondary" onclick="importData()">Import backup</button></section>
+<div class="footer">FUEL · Keep showing up. Keep getting stronger.</div>
+</main>
+<script>
+const db={
+'egg':{c:72,p:6,h:0,f:5},'eggs':{c:144,p:12,h:1,f:10},'chicken breast':{c:165,p:31,h:0,f:4},'chicken':{c:250,p:40,h:8,f:7},'rice':{c:205,p:4,h:45,f:0},'white rice':{c:205,p:4,h:45,f:0},'brown rice':{c:215,p:5,h:45,f:2},'pasta':{c:220,p:8,h:43,f:1},'oatmeal':{c:150,p:5,h:27,f:3},'oats':{c:150,p:5,h:27,f:3},'banana':{c:105,p:1,h:27,f:0},'greek yogurt':{c:130,p:17,h:9,f:0},'protein shake':{c:160,p:30,h:5,f:3},'whey':{c:120,p:24,h:3,f:2},'burger':{c:550,p:30,h:45,f:28},'fries':{c:420,p:5,h:55,f:20},'pizza':{c:285,p:12,h:36,f:10},'baconator':{c:950,p:57,h:38,f:63},'milk':{c:150,p:8,h:12,f:8},'peanut butter':{c:190,p:7,h:7,f:16},'bread':{c:80,p:3,h:15,f:1},'toast':{c:160,p:6,h:30,f:2},'salmon':{c:280,p:34,h:0,f:15},'potato':{c:160,p:4,h:37,f:0},'apple':{c:95,p:0,h:25,f:0},'turkey':{c:180,p:30,h:2,f:5},'steak':{c:300,p:35,h:0,f:18},'cheese':{c:110,p:7,h:1,f:9},'tortilla':{c:140,p:4,h:24,f:4},'beans':{c:130,p:8,h:23,f:1},'almonds':{c:165,p:6,h:6,f:14},'granola bar':{c:190,p:5,h:29,f:7},'cereal':{c:220,p:6,h:42,f:4},'orange':{c:62,p:1,h:15,f:0}
+};
+let foods=JSON.parse(localStorage.fuelFoods||'[]'),weights=JSON.parse(localStorage.fuelWeights||'[]'),workouts=JSON.parse(localStorage.fuelWorkouts||'[]');
+const quotes=['Be consistent before you try to be perfect.','Fuel the work you want to do.','Strong habits build strong athletes.','Every rep and every meal is a vote for your goal.','Recover like it matters—because it does.'];
+document.getElementById('quote').textContent='“'+quotes[new Date().getDate()%quotes.length]+'”';
+function save(){localStorage.fuelFoods=JSON.stringify(foods);localStorage.fuelWeights=JSON.stringify(weights);localStorage.fuelWorkouts=JSON.stringify(workouts);render()}
+function estimate(){let s=document.getElementById('food').value.toLowerCase(),total={c:0,p:0,h:0,f:0},found=[];let keys=Object.keys(db).sort((a,b)=>b.length-a.length);for(let key of keys){if(!s.includes(key))continue;if(keys.some(other=>other.length>key.length&&other.includes(key)&&s.includes(other)))continue;let safe=key.replace(/[.*+?^${}()|[\\]\\]/g,'\\$&');let m=s.match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*(?:x|×)?\\s*'+safe));let n=m?parseFloat(m[1]):1;for(let k in total)total[k]+=db[key][k]*n;found.push((n>1?n+' × ':'')+key)}if(!found.length){alert('No common-food match found. Enter the macros manually below, or try a simpler food name.');return}document.getElementById('estimateArea').style.display='block';document.getElementById('estimateTitle').textContent='Estimate matched: '+found.join(', ');document.getElementById('ec').value=Math.round(total.c);document.getElementById('ep').value=Math.round(total.p);document.getElementById('eh').value=Math.round(total.h);document.getElementById('ef').value=Math.round(total.f)}
+function addFood(){foods.unshift({name:document.getElementById('food').value||'Food',c:+ec.value||0,p:+ep.value||0,h:+eh.value||0,f:+ef.value||0,meal:meal.value,date:new Date().toLocaleDateString()});food.value='';estimateArea.style.display='none';save()}
+function manualAdd(){foods.unshift({name:manualName.value||'Food',c:+mc.value||0,p:+mp.value||0,h:+mh.value||0,f:+mf.value||0,meal:meal.value,date:new Date().toLocaleDateString()});manualName.value='';mc.value=mp.value=mh.value=mf.value='';save()}
+function render(){let t=foods.reduce((a,x)=>({c:a.c+x.c,p:a.p+x.p,h:a.h+x.h,f:a.f+x.f}),{c:0,p:0,h:0,f:0});cal.textContent=Math.round(t.c);pro.textContent=Math.round(t.p)+'g';carb.textContent=Math.round(t.h)+'g';fat.textContent=Math.round(t.f)+'g';let goals={c:+goalC.value||3000,p:+goalP.value||180,h:+goalH.value||350,f:+goalF.value||90};bars.innerHTML=['Calories|c','Protein|p','Carbs|h','Fats|f'].map(z=>{let [n,k]=z.split('|'),v=Math.round(t[k]),g=goals[k];return `<div class="hint">${n}: ${v} / ${g}</div><div class="progress"><i style="width:${Math.min(100,v/g*100)}%"></i></div>`}).join('');foodList.innerHTML=foods.length?foods.map((x,i)=>`<div class="item"><div><b>${esc(x.name)}</b><small>${x.meal||'Meal'} · ${x.c} kcal · P ${x.p}g / C ${x.h}g / F ${x.f}g</small></div><button class="danger" onclick="delFood(${i})">×</button></div>`).join(''):'Nothing logged yet.';weights.innerHTML=weights.slice().reverse().map(x=>`${x.date}: <b>${x.w} lb</b>`).join('<br>')||'No weigh-ins yet.';workoutsDiv.innerHTML=workouts.slice(0,8).map(x=>`<div class="item"><div><b>${esc(x.name)}</b><small>${x.date} · ${esc(x.notes)}</small></div></div>`).join('')||'No workouts logged yet.'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function delFood(i){foods.splice(i,1);save()}function newDay(){if(confirm("Clear today's food log? Export a backup first if needed.")){foods=[];save()}}
+function saveWeight(){if(+weight.value>0){weights.push({w:+weight.value,date:wdate.value||new Date().toISOString().slice(0,10)});weight.value='';save()}}
+function saveWorkout(){if(workout.value.trim()){workouts.unshift({name:workout.value,notes:wnotes.value,date:new Date().toLocaleDateString()});workout.value=wnotes.value='';save()}}
+function saveGoals(){localStorage.fuelGoals=JSON.stringify({c:goalC.value,p:goalP.value,h:goalH.value,f:goalF.value});render()}
+function exportData(){let blob=new Blob([JSON.stringify({foods,weights,workouts,goals:JSON.parse(localStorage.fuelGoals||'{}')},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fuel-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(){let f=restore.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);foods=d.foods||[];weights=d.weights||[];workouts=d.workouts||[];if(d.goals)localStorage.fuelGoals=JSON.stringify(d.goals);save();alert('Backup restored.')}catch(e){alert('That file could not be read.')}};r.readAsText(f)}
+const workoutsDiv=document.getElementById('workouts');
+let g=JSON.parse(localStorage.fuelGoals||'{}');if(g.c)goalC.value=g.c;if(g.p)goalP.value=g.p;if(g.h)goalH.value=g.h;if(g.f)goalF.value=g.f;
+wdate.value=new Date().toISOString().slice(0,10);render();
+</script>
+</body></html>
