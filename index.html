@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101512">
+<title>FUEL — Athlete Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#0d110f;--panel:#171e19;--panel2:#202a23;--line:#2c3930;--green:#68d391;--muted:#9eada3;--white:#f4f7f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(88px + env(safe-area-inset-bottom));max-width:760px;margin-inline:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 20px}.brand{font-weight:900;font-size:30px;letter-spacing:2px}.brand span{color:var(--green)}.sub{color:var(--muted);font-size:10px;letter-spacing:1.6px;margin-top:2px}
+h1{font-size:25px;margin:8px 0 4px}h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:var(--panel2);border-radius:14px;padding:14px}.metric strong{font-size:27px;display:block;margin:5px 0}.metric label{font-size:11px;color:var(--muted);letter-spacing:.7px}.green{color:var(--green)}
+.progress{height:7px;border-radius:9px;background:#344238;overflow:hidden;margin-top:9px}.progress i{display:block;height:100%;background:var(--green);width:0}
+button,.button{border:0;border-radius:12px;padding:12px 14px;background:var(--green);color:#0b160f;font-weight:750;font-size:14px;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--white);border:1px solid var(--line)}button.danger{background:#442322;color:#ffd7d3}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111713f2;border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(15px);z-index:4}
+nav button{background:transparent;color:var(--muted);flex:1;max-width:150px;padding:9px 4px;font-size:12px}nav button.active{color:var(--green);background:#203127}
+input,select,textarea{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#0f1511;color:var(--white);font:inherit;margin:5px 0 12px}
+label.field{font-size:12px;color:var(--muted);display:block}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.entry{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}
+.entry b{font-size:14px}.entry small{display:block;color:var(--muted);margin-top:3px}
+.hidden{display:none!important}.quote{font-size:15px;line-height:1.5}.quote b{color:var(--green);font-size:11px;letter-spacing:1px}
+.pill{border:1px solid var(--line);border-radius:30px;padding:5px 9px;color:var(--muted);font-size:11px}
+h3{font-size:13px;color:var(--muted);letter-spacing:.8px;margin:16px 0 6px}
+</style>
+</head>
+<body>
+<header><div><div class="brand">FU<span>E</span>L</div><div class="sub">YOUR PERSONAL ATHLETE TRACKER</div></div><span class="pill" id="today"></span></header>
+<main>
+<section id="home">
+  <div class="card quote"><b>DAILY REMINDER</b><div id="quote" style="margin-top:7px"></div></div>
+  <h1>Today's fuel.</h1><div class="small" id="dateLine"></div>
+  <div class="grid">
+    <div class="metric"><label>CALORIES</label><strong id="calTotal">0</strong><span class="small">of <span id="calGoalLabel">3,000</span> kcal</span><div class="progress"><i id="calBar"></i></div></div>
+    <div class="metric"><label>PROTEIN</label><strong id="proTotal">0g</strong><span class="small">of <span id="proGoalLabel">180</span>g</span><div class="progress"><i id="proBar"></i></div></div>
+    <div class="metric"><label>CARBS</label><strong id="carbTotal">0g</strong><span class="small">today</span></div>
+    <div class="metric"><label>FAT</label><strong id="fatTotal">0g</strong><span class="small">today</span></div>
+  </div>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Today's meals</h2><span class="pill" id="mealCount">0 entries</span></div><div id="homeMeals" class="small">Nothing logged yet. Add your first meal.</div><div class="actions" style="margin-top:13px"><button onclick="show('food')">+ Log food</button><button class="secondary" onclick="show('weight')">Log weight</button></div></div>
+  <div class="card"><h2>Goal check</h2><div class="entry"><span class="muted">Current target</span><b>Build toward 215 lb</b></div><div class="entry"><span class="muted">Daily calorie goal</span><b>3,000 kcal*</b></div><div class="entry"><span class="muted">Daily protein goal</span><b>180 g</b></div><p class="small">*Starting estimate only. We'll adjust from your weight trend, hunger, and training load.</p></div>
+</section>
+<section id="food" class="hidden">
+  <h1>Food log</h1><p class="small">Enter the meal and estimated macros from the cafeteria label, package, or our chat.</p>
+  <div class="card"><h2>Add a food entry</h2>
+    <label class="field">Meal / food description<input id="foodName" placeholder="e.g. 3 eggs, toast and milk"></label>
+    <label class="field">Meal<select id="mealType"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label>
+    <div class="formgrid">
+      <label class="field">Calories<input id="foodCal" type="number" min="0" placeholder="e.g. 650"></label>
+      <label class="field">Protein (g)<input id="foodPro" type="number" min="0" step=".1" placeholder="e.g. 40"></label>
+      <label class="field">Carbs (g)<input id="foodCarb" type="number" min="0" step=".1" placeholder="e.g. 75"></label>
+      <label class="field">Fat (g)<input id="foodFat" type="number" min="0" step=".1" placeholder="e.g. 20"></label>
+    </div><button style="width:100%" onclick="addFood()">Save food entry</button>
+  </div>
+  <div class="card"><h2>Entries for today</h2><div id="foodList" class="small">No food logged today.</div></div>
+  <div class="card"><h2>Daily goals</h2><div class="formgrid"><label class="field">Calories<input id="editCalGoal" type="number" value="3000"></label><label class="field">Protein (g)<input id="editProGoal" type="number" value="180"></label></div><button class="secondary" style="width:100%" onclick="saveGoals()">Update goals</button></div>
+</section>
+<section id="weight" class="hidden">
+  <h1>Weight progress</h1><div class="card"><h2>Log a weigh-in</h2><label class="field">Weight (lb)<input id="weightValue" type="number" step=".1" placeholder="e.g. 203.4"></label><label class="field">Date<input id="weightDate" type="date"></label><button style="width:100%" onclick="addWeight()">Save weigh-in</button></div>
+  <div class="card"><h2>Recent weigh-ins</h2><div id="weightList" class="small">No weigh-ins yet.</div><p class="small">Use similar conditions each time, ideally in the morning after using the bathroom. Look at the trend, not one day's number.</p></div>
+</section>
+<section id="workout" class="hidden">
+  <h1>Workout log</h1><div class="card"><h2>Record a workout</h2><label class="field">Workout name<input id="workoutName" placeholder="e.g. Upper body / basketball practice"></label><label class="field">Date<input id="workoutDate" type="date"></label><label class="field">Exercises / notes<textarea id="workoutNotes" rows="4" placeholder="Bench press — 3 × 8&#10;Rows — 3 × 10&#10;Practice notes..."></textarea></label><button style="width:100%" onclick="addWorkout()">Save workout</button></div><div class="card"><h2>Workout history</h2><div id="workoutList" class="small">No workouts logged yet.</div></div></section>
+<section id="settings" class="hidden">
+  <h1>Settings & backup</h1><div class="card"><h2>Your data stays on this device</h2><p class="small">This first version stores entries in this browser on your iPhone. It does not send them to a server.</p><div class="actions"><button onclick="exportData()">Export backup</button><button class="secondary" onclick="document.getElementById('importFile').click()">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)"></div></div><div class="card"><h2>About FUEL</h2><p class="small">FUEL is a personal tracking tool. Food values are estimates unless you enter label-verified numbers. The AI coach is currently this ChatGPT conversation: share your meal or exported log here for analysis. No AI connection is embedded in this offline version.</p></div><div class="card"><h2>Reset data</h2><button class="danger" onclick="resetData()">Delete all local FUEL data</button></div></section>
+</main>
+<nav>
+<button class="active" data-tab="home" onclick="show('home')">⌂<br>Home</button>
+<button data-tab="food" onclick="show('food')">＋<br>Food</button>
+<button data-tab="weight" onclick="show('weight')">↗<br>Weight</button>
+<button data-tab="workout" onclick="show('workout')">▤<br>Workouts</button>
+<button data-tab="settings" onclick="show('settings')">⚙<br>More</button>
+</nav>
+<script>
+const KEY='fuel-athlete-v1';
+const quotes=[
+"Consistency beats intensity when intensity doesn't last.",
+"Build the habits. The results will follow.",
+"Fuel the work you want your body to do.",
+"Small wins, repeated daily, become strength.",
+"Train with purpose. Recover with discipline.",
+"Don't chase perfect. Stack the next good decision.",
+"Strong is built one session and one meal at a time."
+];
+let data={foods:[],weights:[],workouts:[],calGoal:3000,proGoal:180};
+try{data={...data,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const today=()=>new Date().toISOString().slice(0,10);
+const fmt=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function show(tab){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==tab));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));render()}
+function n(id){return Math.max(0,Number(document.getElementById(id).value)||0)}
+function addFood(){let name=document.getElementById('foodName').value.trim();if(!name){alert('Add a food description first.');return}data.foods.push({id:Date.now(),date:today(),name,meal:document.getElementById('mealType').value,cal:n('foodCal'),pro:n('foodPro'),carb:n('foodCarb'),fat:n('foodFat')});['foodName','foodCal','foodPro','foodCarb','foodFat'].forEach(x=>document.getElementById(x).value='');save();show('food')}
+function delFood(id){data.foods=data.foods.filter(x=>x.id!==id);save()}
+function addWeight(){let v=n('weightValue');if(!v){alert('Enter a weight first.');return}data.weights.push({id:Date.now(),date:document.getElementById('weightDate').value||today(),value:v});document.getElementById('weightValue').value='';save()}
+function delWeight(id){data.weights=data.weights.filter(x=>x.id!==id);save()}
+function addWorkout(){let name=document.getElementById('workoutName').value.trim();if(!name){alert('Enter a workout name.');return}data.workouts.push({id:Date.now(),date:document.getElementById('workoutDate').value||today(),name,notes:document.getElementById('workoutNotes').value});document.getElementById('workoutName').value='';document.getElementById('workoutNotes').value='';save()}
+function delWorkout(id){data.workouts=data.workouts.filter(x=>x.id!==id);save()}
+function saveGoals(){data.calGoal=n('editCalGoal')||3000;data.proGoal=n('editProGoal')||180;save();alert('Daily goals updated.')}
+function rowFood(x){return `<div class="entry"><div><b>${esc(x.name)}</b><small>${x.meal} · ${x.cal} kcal · ${x.pro}g protein · ${x.carb}g carbs · ${x.fat}g fat</small></div><button class="secondary" onclick="delFood(${x.id})">×</button></div>`}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){let t=today(),f=data.foods.filter(x=>x.date===t),sum=k=>f.reduce((a,x)=>a+(Number(x[k])||0),0),cal=sum('cal'),pro=sum('pro'),carb=sum('carb'),fat=sum('fat');
+document.getElementById('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+document.getElementById('dateLine').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+document.getElementById('quote').textContent='“'+quotes[Math.floor(Date.now()/86400000)%quotes.length]+'”';
+document.getElementById('calTotal').textContent=Math.round(cal).toLocaleString();document.getElementById('proTotal').textContent=Math.round(pro)+'g';document.getElementById('carbTotal').textContent=Math.round(carb)+'g';document.getElementById('fatTotal').textContent=Math.round(fat)+'g';
+document.getElementById('calGoalLabel').textContent=data.calGoal.toLocaleString();document.getElementById('proGoalLabel').textContent=data.proGoal;
+document.getElementById('calBar').style.width=Math.min(100,cal/data.calGoal*100)+'%';document.getElementById('proBar').style.width=Math.min(100,pro/data.proGoal*100)+'%';
+document.getElementById('mealCount').textContent=f.length+' entr'+(f.length===1?'y':'ies');document.getElementById('homeMeals').innerHTML=f.length?f.map(x=>`<div class="entry"><span>${esc(x.meal)} · ${esc(x.name)}</span><b>${x.cal} kcal</b></div>`).join(''):'Nothing logged yet. Add your first meal.';
+document.getElementById('foodList').innerHTML=f.length?f.map(rowFood).join(''):'No food logged today.';
+document.getElementById('weightList').innerHTML=data.weights.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="entry"><div><b>${x.value} lb</b><small>${fmt(x.date)}</small></div><button class="secondary" onclick="delWeight(${x.id})">×</button></div>`).join('')||'No weigh-ins yet.';
+document.getElementById('workoutList').innerHTML=data.workouts.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="entry"><div><b>${esc(x.name)}</b><small>${fmt(x.date)}${x.notes?'<br>'+esc(x.notes).replace(/\n/g,'<br>'):''}</small></div><button class="secondary" onclick="delWorkout(${x.id})">×</button></div>`).join('')||'No workouts logged yet.';
+}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fuel-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.foods||!x.weights||!x.workouts)throw 0;data=x;save();alert('Backup imported.')}catch(_){alert('That backup file could not be read.')}};r.readAsText(file)}
+function resetData(){if(confirm('Delete all FUEL food, weight, and workout history from this browser?')){localStorage.removeItem(KEY);data={foods:[],weights:[],workouts:[],calGoal:3000,proGoal:180};save()}}
+document.getElementById('weightDate').value=today();document.getElementById('workoutDate').value=today();render();
+</script>
+</body></html>
